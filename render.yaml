@@ -2,27 +2,19 @@ services:
   - type: web
     name: myntra-review-analyzer
     env: python
-<<<<<<< HEAD
+    plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: cd src && gunicorn app:app
+    startCommand: gunicorn app:app
     envVars:
       - key: PYTHON_VERSION
         value: 3.9.0
       - key: SECRET_KEY
         generateValue: true
+      - key: FLASK_APP
+        value: app.py
+      - key: FLASK_ENV
+        value: production
+      - key: DEBUG
+        value: false
     healthCheckPath: /
     autoDeploy: true
-=======
-    plan: free
-    buildCommand: pip install -r requirements_render.txt
-    startCommand: streamlit run render_app.py --server.port=$PORT --server.address=0.0.0.0
-    envVars:
-      - key: STREAMLIT_SERVER_PORT
-        value: $PORT
-      - key: STREAMLIT_SERVER_ADDRESS
-        value: 0.0.0.0
-      - key: STREAMLIT_SERVER_HEADLESS
-        value: true
-      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
-        value: false
->>>>>>> 40c0eb7dddb19cbcb55e49d0ed04ea4cff3cb537

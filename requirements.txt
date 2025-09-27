@@ -1,8 +1,10 @@
-<<<<<<< HEAD
 # Web scraping dependencies
 requests==2.31.0
 beautifulsoup4==4.12.2
+bs4==0.0.1
 lxml==4.9.3
+selenium==4.15.2
+chromedriver-binary==121.0.6115.2.0
 
 # Data analysis dependencies
 pandas==2.1.0
@@ -13,29 +15,20 @@ nltk==3.8.1
 # Visualization dependencies
 matplotlib==3.7.2
 seaborn==0.12.2
-plotly==5.16.1
+plotly==5.18.0
 
 # Web application dependencies
 flask==2.3.3
 flask-cors==4.0.0
 gunicorn==21.2.0
+streamlit==1.28.0
+
+# Database dependencies
+database-connect==0.1.66
 
 # Other utilities
-python-dotenv==1.0.0
-tqdm==4.66.1
-=======
-bs4==0.0.1
-chromedriver-binary==121.0.6115.2.0
-database-connect==0.1.66
-flask-cors==4.0.0
-gunicorn==21.2.0
-ipykernel==6.26.0
-plotly==5.18.0
-pysocks==1.7.1
 python-dotenv==1.0.1
-selenium==4.15.2
-streamlit==1.28.0
+tqdm==4.66.1
+ipykernel==6.26.0
+pysocks==1.7.1
 tiktoken==0.4.0
-
--e .
->>>>>>> 40c0eb7dddb19cbcb55e49d0ed04ea4cff3cb537
