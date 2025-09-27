@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Myntra Review Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #ff3e6c 0%, #ff9e9e 100%);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+        .nav-pills .nav-link.active {
+            background-color: #ff3e6c;
+        }
+        .nav-pills .nav-link {
+            color: #ff3e6c;
+        }
+        .visualization-container {
+            height: 500px;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .topic-badge {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: normal;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .rating-star {
+            color: #ffc107;
+        }
+        .sentiment-positive {
+            color: #28a745;
+        }
+        .sentiment-neutral {
+            color: #6c757d;
+        }
+        .sentiment-negative {
+            color: #dc3545;
+        }
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Myntra Review Analyzer</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="header-section text-center">
+        <div class="container">
+            <h1 class="display-5 fw-bold mb-3">Analysis Results</h1>
+            <p class="lead">Review analysis and insights for selected products</p>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="container mb-5">
+        <!-- Product Tabs -->
+        <ul class="nav nav-pills mb-4" id="productTabs" role="tablist">
+            {% for product_name in results.summaries.keys() %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if loop.first %}active{% endif %}" 
+                            id="{{ product_name|replace(' ', '-')|lower }}-tab" 
+                            data-bs-toggle="pill" 
+                            data-bs-target="#{{ product_name|replace(' ', '-')|lower }}" 
+                            type="button" 
+                            role="tab">
+                        {{ product_name }}
+                    </button>
+                </li>
+            {% endfor %}
+            {% if comparison %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" 
+                            id="comparison-tab" 
+                            data-bs-toggle="pill" 
+                            data-bs-target="#comparison" 
+                            type="button" 
+                            role="tab">
+                        Product Comparison
+                    </button>
+                </li>
+            {% endif %}
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="productTabsContent">
+            {% for product_name, summary in results.summaries.items() %}
+                <div class="tab-pane fade {% if loop.first %}show active{% endif %}" 
+                     id="{{ product_name|replace(' ', '-')|lower }}" 
+                     role="tabpanel">
+                    
+                    <!-- Summary Card -->
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h3>{{ product_name }} - Summary</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <h4>Average Rating</h4>
+                                    <div class="display-4 fw-bold text-primary mb-2">
+                                        {{ "%.1f"|format(summary.average_rating) if summary.average_rating is defined else "0.0" }}
+                                    </div>
+                                    <div>
+                                        {% for i in range(5) %}
+                                            {% if summary.average_rating is defined and i < summary.average_rating|int %}
+                                                <i class="fas fa-star rating-star"></i>
+                                            {% elif summary.average_rating is defined and i < summary.average_rating|float %}
+                                                <i class="fas fa-star-half-alt rating-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star rating-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <p class="text-muted mt-2">Based on {{ summary.total_reviews if summary.total_reviews is defined else 0 }} reviews</p>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <h4>Sentiment Analysis</h4>
+                                    <div class="mb-2">
+                                        <span class="fs-5">
+                                            {% if summary.average_sentiment is defined and summary.average_sentiment > 0.05 %}
+                                                <i class="fas fa-smile-beam fs-1 sentiment-positive"></i>
+                                                <div class="mt-2">Positive</div>
+                                            {% elif summary.average_sentiment is defined and summary.average_sentiment < -0.05 %}
+                                                <i class="fas fa-frown fs-1 sentiment-negative"></i>
+                                                <div class="mt-2">Negative</div>
+                                            {% else %}
+                                                <i class="fas fa-meh fs-1 sentiment-neutral"></i>
+                                                <div class="mt-2">Neutral</div>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="progress"> 
+                                        {% set positive_pct = summary.sentiment_distribution.get('positive', 0) / summary.total_reviews * 100 if summary.sentiment_distribution is defined else 0 %}
+                                        {% set neutral_pct = summary.sentiment_distribution.get('neutral', 0) / summary.total_reviews * 100 if summary.sentiment_distribution is defined else 0 %}
+                                        {% set negative_pct = summary.sentiment_distribution.get('negative', 0) / summary.total_reviews * 100 if summary.sentiment_distribution is defined else 0 %}
+                                        
+                                        <div class="progress-bar bg-success" style="width: {{ positive_pct }}%" 
+                                             title="Positive: {{ positive_pct|round|int }}%"> 
+                                        </div> 
+                                        <div class="progress-bar bg-secondary" style="width: {{ neutral_pct }}%" 
+                                             title="Neutral: {{ neutral_pct|round|int }}%"> 
+                                        </div> 
+                                        <div class="progress-bar bg-danger" style="width: {{ negative_pct }}%" 
+                                             title="Negative: {{ negative_pct|round|int }}%"> 
+                                        </div> 
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-1">
+                                        <small class="text-success">Positive: {{ positive_pct|round|int }}%</small>
+                                        <small class="text-secondary">Neutral: {{ neutral_pct|round|int }}%</small>
+                                        <small class="text-danger">Negative: {{ negative_pct|round|int }}%</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <h4 class="text-center">Rating Distribution</h4>
+                                    <div class="mt-3">
+                                        {% for rating in range(5, 0, -1) %}
+                                            {% set count = summary.rating_distribution.get(rating|string, 0) if summary.rating_distribution is defined else 0 %}
+                                            {% set percentage = count / summary.total_reviews * 100 if summary.total_reviews > 0 else 0 %}
+                                            <div class="d-flex align-items-center mb-2">
+                                                <div style="width: 60px;">
+                                                    {{ rating }} <i class="fas fa-star rating-star"></i>
+                                                </div>
+                                                <div class="progress flex-grow-1 mx-2">
+                                                    <div class="progress-bar" style="width: {{ percentage }}%"></div>
+                                                </div>
+                                                <div style="width: 40px;">
+                                                    {{ percentage|round|int }}%
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Topics Card -->
+                    {% if results.topics and results.topics[product_name] %}
+                        <div class="card">
+                            <div class="card-header bg-white">
+                                <h3>Common Topics in Reviews</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% for topic, words in results.topics[product_name].items() %}
+                                        <div class="col-md-4 mb-3">
+                                            <h5>{{ topic }}</h5>
+                                            <div>
+                                                {% for word in words %}
+                                                    <span class="badge topic-badge">{{ word }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Visualizations section removed as it's not being used -->
+                </div>
+            {% endfor %}
+
+            <!-- Comparison Tab -->
+            {% if comparison %}
+                <div class="tab-pane fade" id="comparison" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h3>Product Comparison</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4>Metrics Comparison</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Product</th>
+                                                    <th>Average Rating</th>
+                                                    <th>Average Sentiment</th>
+                                                    <th>Positive Reviews</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for product in comparison.products %}
+                                                    <tr>
+                                                        <td>{{ product }}</td>
+                                                        <td>
+                                                            {{ "%.1f"|format(comparison.metrics.average_rating[product]) }}
+                                                            <div>
+                                                                {% for i in range(5) %}
+                                                                    {% if i < comparison.metrics.average_rating[product]|int %}
+                                                                        <i class="fas fa-star rating-star"></i>
+                                                                    {% elif i < comparison.metrics.average_rating[product]|float %}
+                                                                        <i class="fas fa-star-half-alt rating-star"></i>
+                                                                    {% else %}
+                                                                        <i class="far fa-star rating-star"></i>
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            {{ "%.2f"|format(comparison.metrics.average_sentiment[product]) }}
+                                                            <div>
+                                                                {% if comparison.metrics.average_sentiment[product] > 0.05 %}
+                                                                    <i class="fas fa-smile-beam sentiment-positive"></i>
+                                                                {% elif comparison.metrics.average_sentiment[product] < -0.05 %}
+                                                                    <i class="fas fa-frown sentiment-negative"></i>
+                                                                {% else %}
+                                                                    <i class="fas fa-meh sentiment-neutral"></i>
+                                                                {% endif %}
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            {{ "%.1f"|format(comparison.metrics.positive_percentage[product]) }}%
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Comparison Visualizations section removed as it's not being used -->
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Analyze More Products
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <p>&copy; 2023 Myntra Review Analyzer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
