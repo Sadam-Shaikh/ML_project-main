@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: myntra-review-analyzer-auto
+    env: python
+    plan: free
+    buildCommand: chmod +x build_auto_scraper.sh && ./build_auto_scraper.sh
+    startCommand: streamlit run render_app_auto_scraper.py --server.port=$PORT --server.address=0.0.0.0
+    envVars:
+      - key: STREAMLIT_SERVER_PORT
+        value: $PORT
+      - key: STREAMLIT_SERVER_ADDRESS
+        value: 0.0.0.0
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: true
+      - key: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+        value: false
+      - key: PYTHONUNBUFFERED
+        value: 1
+      - key: REQUESTS_CA_BUNDLE
+        value: /etc/ssl/certs/ca-certificates.crt
