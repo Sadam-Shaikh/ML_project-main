@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -7,6 +8,13 @@ __pycache__/
 *.so
 
 # Distribution / packaging
+=======
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+>>>>>>> 40c0eb7dddb19cbcb55e49d0ed04ea4cff3cb537
 .Python
 build/
 develop-eggs/
@@ -23,6 +31,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+<<<<<<< HEAD
 
 # PyInstaller
 *.manifest
@@ -81,10 +90,18 @@ celerybeat-schedule
 .venv
 env/
 venv/
+=======
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+>>>>>>> 40c0eb7dddb19cbcb55e49d0ed04ea4cff3cb537
 ENV/
 env.bak/
 venv.bak/
 
+<<<<<<< HEAD
 # Spyder project settings
 .spyderproject
 .spyproject
@@ -114,3 +131,36 @@ src/static/images/*
 
 # Environment variables
 .env
+=======
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project specific
+*.csv
+data.csv
+reviews_*.csv
+*.log
+
+# Streamlit
+.streamlit/
+
+# Chrome driver logs
+chromedriver.log
+
+# Temporary files
+*.tmp
+*.temp
+>>>>>>> 40c0eb7dddb19cbcb55e49d0ed04ea4cff3cb537
